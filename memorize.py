@@ -120,8 +120,9 @@ def main():
 
 def edit(memories_file:"Path"):
     subprocess.call(["vim", memories_file])
+    update_database(memories_file)
 
-def review(memories_file:"Path", ask_score:bool = False):
+def update_database(memories_file:"Path"):
     if memories_file.exists():
         new_memories = 0
         with memories_file.open() as memories:
@@ -139,6 +140,9 @@ def review(memories_file:"Path", ask_score:bool = False):
 
             if new_memories > 0 or deleted > 0:
                 print(f"\033[2;3m{new_memories} new memories, {deleted} deleted\033[m\n")
+
+def review(memories_file:"Path", ask_score:bool = False):
+    update_database(memories_file)
 
     memory = (
         Memory.select()
