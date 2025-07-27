@@ -1,0 +1,16 @@
+[project]
+name = "memorize"
+version = "0.1.0"
+description = "Spaced repetition memorization system"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "peewee>=3.18.2",
+    "rich>=14.1.0",
+    "ruff>=0.12.5",
+    "shiv>=1.0.8",
+    "xdg-base-dirs>=6.0.2",
+]
+
+[project.scripts]
+memorize = "memorize:main"
