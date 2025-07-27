@@ -16,5 +16,5 @@ memorize edit
 
 memorize
 
-memorize --score=4
+memorize --ask-score
 ```

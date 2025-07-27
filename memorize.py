@@ -34,6 +34,7 @@ class BaseModel(Model):
 class Memory(BaseModel):
     text = TextField(index=True, unique=True)
     created = DateTimeField(default=datetime.now)
+    last_reviewed = DateTimeField(default=datetime.now)
     ease = FloatField(default=2.5)
     interval = IntegerField(default=1)
     repetitions = IntegerField(default=0)
@@ -87,6 +88,8 @@ class Memory(BaseModel):
 
     def print(self):
         renderable_markup = Markdown(self.text)
+        self.last_reviewed = datetime.now()
+        self.save()
         console.print(renderable_markup)
 
 
@@ -103,7 +106,7 @@ def main():
     memories_file = memories_dir / "memories.md"
 
     parser = argparse.ArgumentParser(prog="memorize")
-    parser.add_argument("--score", type=int, default=None, help="Score 0–5")
+    parser.add_argument("--ask-score", type=bool, default=False, help="Ask user for score")
     sub = parser.add_subparsers(dest="command")
 
     sub.add_parser("review")
@@ -113,12 +116,12 @@ def main():
     if args.command == "edit":
         edit(memories_file)
     else:
-        review(memories_file, score=args.score)
+        review(memories_file, ask_score=args.ask_score)
 
 def edit(memories_file:"Path"):
     subprocess.call(["vim", memories_file])
 
-def review(memories_file:"Path", score:Optional[int] = None):
+def review(memories_file:"Path", ask_score:bool = False):
     if memories_file.exists():
         new_memories = 0
         with memories_file.open() as memories:
@@ -144,18 +147,18 @@ def review(memories_file:"Path", score:Optional[int] = None):
         .get_or_none()
     )
     if memory is None:
-        memory = Memory.select().order_by(fn.Random()).get_or_none()
+        memory = Memory.select().order_by(Memory.last_reviewed).get_or_none()
 
     if memory is None:
         print("No memories!")
         exit(1)
 
     memory.print()
-    if score is None:
+    if ask_score:
         print()
         memory.get_score()
     else:
-        memory.reschedule(score)
+        memory.reschedule(4)
 
 if __name__ == "__main__":
     main()
